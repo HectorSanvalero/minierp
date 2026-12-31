@@ -1,0 +1,15 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Secretos (contraseñas)
+.env
+# Base de datos local que crea Django por defecto
+db.sqlite3
