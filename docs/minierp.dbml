@@ -1,0 +1,55 @@
+// MiniERP - modelo de datos (sale de core/models.py y ventas/models.py)
+
+Table core_cliente {
+  id bigint [pk, increment]
+  nif varchar(9) [unique, not null]
+  nombre varchar(150) [not null]
+  email varchar(254)
+  telefono varchar(20)
+  activo boolean [not null, default: true]
+}
+
+Table core_producto {
+  id bigint [pk, increment]
+  sku varchar(30) [unique, not null]
+  nombre varchar(150) [not null]
+  precio numeric(10,2) [not null, note: 'CHECK precio >= 0']
+  iva numeric(4,2) [not null, default: 21, note: 'CHECK iva >= 0']
+  activo boolean [not null, default: true]
+}
+
+Table core_estado {
+  id bigint [pk, increment]
+  codigo varchar(20) [unique, not null, note: 'BORRADOR, CONFIRMADO, FACTURADO o COBRADO']
+  orden smallint [not null, default: 0]
+}
+
+Table ventas_pedido {
+  id bigint [pk, increment]
+  cliente_id bigint [not null]
+  estado_id bigint [not null]
+  fecha timestamptz [not null]
+  observaciones text
+
+  indexes {
+    (cliente_id, fecha) [name: 'pedido_cliente_fecha_idx']
+  }
+}
+
+Table ventas_lineapedido {
+  id bigint [pk, increment]
+  pedido_id bigint [not null]
+  producto_id bigint [not null]
+  cantidad integer [not null, default: 1, note: 'CHECK cantidad > 0']
+  precio_aplicado numeric(10,2) [not null]
+  iva_aplicado numeric(4,2) [not null]
+
+  indexes {
+    (pedido_id, producto_id) [unique, name: 'linea_producto_unico_por_pedido']
+  }
+}
+
+Ref: ventas_pedido.cliente_id > core_cliente.id [delete: restrict]
+Ref: ventas_pedido.estado_id > core_estado.id [delete: restrict]
+Ref: ventas_lineapedido.pedido_id > ventas_pedido.id [delete: cascade]
+Ref: ventas_lineapedido.producto_id > core_producto.id [delete: restrict]
